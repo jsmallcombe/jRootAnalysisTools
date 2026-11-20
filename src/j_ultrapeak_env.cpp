@@ -1,6 +1,7 @@
 #include "j_ultrapeak_env.h"
 
 bool gGlobalForceMinuitOldMinimiser=false;
+bool gGlobalUltrapeakPrintWidths=true;
 
 ///////////////////////////////////////
 // Initialiser functions  //

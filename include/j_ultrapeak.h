@@ -16,6 +16,7 @@
 #include "j_fitting.h"    
 
 extern bool gGlobalForceMinuitOldMinimiser;
+extern bool gGlobalUltrapeakPrintWidths;
 
 // These globals are set to enable the maths functions declared at global scope to use parameters
 // lists Ultrapeak without compatibility issues and for future extension of parameter list without
@@ -389,6 +390,7 @@ class  Ultrapeak{
 
 	// Print data vector of FullFitHolder as defined for an Ultrapeak (calls Ultrapeak::MakeData if not run)
 	static void PrintTitles(ostream& =cout);// Print title to terminal
+	static pair<double,double> CalculateWidths(FullFitHolder* fHold);
 	static void PrintData(FullFitHolder* fHold,bool titles=true,double binwidth=1,ostream& =cout);
 	static void PrintData(FullFitHolder* fHold,bool titles,TH1* hist,ostream& =cout);
 	static void PrintData(vector< FullFitHolder* > in,TH1* hist,ostream& ofs=cout){

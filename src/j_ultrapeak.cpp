@@ -319,7 +319,9 @@ void Ultrapeak::MakeData(FullFitHolder* fHold,double binwidth){
 // 	if(strcmp(fHold->GetParName(1), fName.c_str())==0)step=0;
 	
 	// Offset from decay peak tail contribution
-	fHold->CVal(VOff,TrueCentroid(0,fParam[gPeakSigma],fParam[gPeakDecay],fParam[gPeakSharing]));
+	double sigD=fParam[gPeakSigma];
+	if(fHold->TestBit(k2Gaus))AreaMeanSigma(sigD,fParam);
+	fHold->CVal(VOff,TrueCentroid(0,sigD,fParam[gPeakDecay],fParam[gPeakSharing]));
     
 	// Start calculating and adding things
 	fHold->CVal(VChi,fHold->ReducedChi());
@@ -484,12 +486,69 @@ void Ultrapeak::PrintTitles(ostream& ofs){
 	ofs<<setw(11)<<"Int."<<setw(11)<<"[error]"<<flush;
 }       
 
+pair<double,double> Ultrapeak::CalculateWidths(FullFitHolder* fHold){
+	double p[48]={0};
+	fHold->GetParameters(p);
+	const double sigma=p[gPeakSigma];
+	if(!(sigma>0))return make_pair(0.0,0.0);
+	p[gPeakNH(0)]=1;
+	p[gPeakNC(0)]=0;
+	Ultrapeak profile(1,true,cBackTypeN,fHold->TestBit(k2Gaus),false);
+	profile.SetBit(kDecOff,fHold->TestBit(kDecOff));
+	double x0[1]={0};
+	double ymax=profile(x0,p);
+	double xmax=0;
+	for(int direction : {-1,1}){
+		double previous=profile(x0,p);
+		for(int step=1;step<=100000;step++){
+			x0[1]={direction*step*0.01*sigma};
+			const double y=profile(x0,p);
+			if(y>ymax){ymax=y;xmax=x0[0];}
+			if(y<previous)break;
+			previous=y;
+		}
+	}
+	p[gPeakNC(0)]=p[gPeakNC(0)]-xmax;
+
+	if(!(ymax>0))return make_pair(0.0,0.0);
+	auto width=[&](double fraction){
+		double total=0;
+		for(int direction : {-1,1}){
+			double inner=0, outer=0;
+			bool found=false;
+			for(int step=1;step<=100000;step++){
+				outer=direction*step*0.1*sigma;
+				double x[1]={outer};
+				const double y=profile(x,p);
+				if(y<=fraction*ymax){found=true;break;}
+				inner=outer;
+			}
+			if(!found)return 0.0;
+			for(int step=1;step<=10;step++){
+				double x[1]={inner+direction*step*0.01*sigma};
+				const double y=profile(x,p);
+				if(y<=fraction*ymax){outer=x[0];break;}
+			}
+			total+=abs(outer);
+		}
+		return total;
+	};
+	return make_pair(width(0.5),width(0.1));
+}
+
 void Ultrapeak::PrintData(FullFitHolder* fHold,bool titles,TH1* hist,ostream& ofs){
 	if(fHold->CValS()<VPIe(NfromTF1(fHold)-1))MakeData(fHold,hist);
 	PrintData(fHold,titles,hist->GetXaxis()->GetBinWidth(1),ofs);
 }
 void Ultrapeak::PrintData(FullFitHolder* fHold,bool titles,double binwidth,ostream& ofs){
 	
+	if(gGlobalUltrapeakPrintWidths){
+		pair<double,double> widths=CalculateWidths(fHold);
+		streamsize oldPrecision=ofs.precision();
+		ofs<<endl<<setprecision(3)<<"  FWHM: "<<widths.first<<"  FWTM: "<<widths.second<<endl;
+		ofs.precision(oldPrecision);
+	}
+
 	int N=NfromTF1(fHold);//number of peaks
 	if(titles) PrintTitles();
 		
