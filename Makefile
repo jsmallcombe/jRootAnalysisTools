@@ -16,7 +16,8 @@ J_LIB = $(shell pwd)
 J_INCLUDE = $(shell pwd)/include
 
 CC = $(shell root-config --cxx)
-CFLAGS = -std=c++11 -g -fPIC -Wall $(ROOT_GCC_FLAGS)
+CFLAGS = $(ROOT_GCC_FLAGS) -g -fPIC -Wall
+ROOTCLING = $(shell root-config --bindir)/rootcling
 #-Xlinker --verbose -std=c++0x -I$(LIB)/include
 
 
@@ -41,9 +42,11 @@ $(TARG): $(OBJECTS) bin/DictOutput.cxx
 	bash bin/build/header.sh
 	bash bin/build/make_export.sh
 
-bin/DictOutput.cxx: $(HEAD)
+bin/build/Linkdef.h: $(HEAD)
 	bash bin/build/link.sh $(HEAD)
-	rootcint -f $@ -c -I$(J_INCLUDE) $(HEAD) bin/build/Linkdef.h
+
+bin/DictOutput.cxx: $(HEAD) bin/build/Linkdef.h
+	$(ROOTCLING) -f $@ -I$(J_INCLUDE) $(HEAD) bin/build/Linkdef.h
 
 bin/build/%.o: src/%.cpp include/%.h
 	$(CC) $(CFLAGS) -o $@ -c $< -I$(J_INCLUDE)
