@@ -1,1 +1,16 @@
 *dropbox*
+
+# Generated build outputs
+/bin/BuildInfo
+/bin/DictOutput.cxx
+/bin/DictOutput_rdict.pcm
+/bin/libJanalysistools.so
+/bin/root_start.C
+/bin/thisjlib.sh
+/bin/build/*.o
+/bin/build/Linkdef.h
+/include/jlibmaster.h
+
+# Generated documentation
+/docs/html/
+/docs/index.html
