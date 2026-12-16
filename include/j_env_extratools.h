@@ -118,6 +118,7 @@ private:
 public:
 	jAngleAngel(TH1* fH=0);
 	virtual ~jAngleAngel();
+	using TGMainFrame::HandleEvent;
     
 	void SetCapture(TH1 *fH);
 	void SetNewHist(TH1 *fH);

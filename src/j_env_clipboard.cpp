@@ -244,7 +244,7 @@ TH1* TryCBV2Hist(ClipboardBufferVectors &clip){
 TGraph* TryCBV2Graph(ClipboardBufferVectors &clip){
 	if(clip.H<2)return 0;// Need some data
     
-    // If some (or all)  have >2 columns assume erros are provided 
+    // If some (or all)  have >2 columns assume errors are provided 
 	TGraph *g=0;
     bool errs=(clip.MW>2&&clip.W>1);
 	if(errs){
@@ -266,7 +266,7 @@ TGraph* TryCBV2Graph(ClipboardBufferVectors &clip){
 			double dx=0,dy=0;
 			if(V.size()==3){
 				dy=V[2];
-			}else if(V.size()>4){
+			}else if(V.size()>3){
 				dx=V[2];
 				dy=V[3];
 			}
@@ -274,10 +274,12 @@ TGraph* TryCBV2Graph(ClipboardBufferVectors &clip){
 			((TGraphErrors*)g)->SetPointError(g->GetN()-1,dx,dy);
 		}
 	}
-	// Note, while some rows may have enough data to be considered erros
+	// Note, while some rows may have enough data to be considered errors
 	// We only consider erros if ALL rows have at leasy X Y data
 	// i.e. we do not consider error inputs possible for Y data only inputs
 	
+    g->SetMarkerStyle(20);
+
 	// Default quicksort by X parameter
 	g->Sort();
 	return g;
@@ -408,12 +410,15 @@ int DrawFromClipboard(bool clip){
 		
 		if(cl.InheritsFrom("TMultiGraph")){
 			TMultiGraph *m=(TMultiGraph*)ob;
-			m->Draw("al");
+			m->Draw("alp");
 		}
 		
-		if(cl.InheritsFrom("TGraph")){
+		if(cl.InheritsFrom("TGraphErrors")){
+			TGraphErrors *g=(TGraphErrors*)ob;
+			g->Draw("alp");
+        }else if(cl.InheritsFrom("TGraph")){
 			TGraph *g=(TGraph*)ob;
-			g->Draw("al");
+			g->Draw("alp");
 		}
         ob->SetBit(kCanDelete);
 		
