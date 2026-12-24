@@ -177,8 +177,7 @@ gPad=hold;
 
 // The button to exit the root session is clicked
 void jEnv::Terminate(){
-    FreeObjects.SetOwner();// Will delete list objects irrespective of kCanDelete
-    delete this;
+    // Let the ROOT event loop return before the GUI and its active button are destroyed.
     gApplication->Terminate(0);
 }
 

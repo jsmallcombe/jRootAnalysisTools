@@ -281,7 +281,7 @@ TGraph* TryCBV2Graph(ClipboardBufferVectors &clip){
     g->SetMarkerStyle(20);
 
 	// Default quicksort by X parameter
-	g->Sort();
+	// g->Sort();
 	return g;
 };
 

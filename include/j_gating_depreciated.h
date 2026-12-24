@@ -341,7 +341,7 @@ public:
 		if(Gate)delete Gate;
 		if(Back)delete Back;
 		ClearHistList();
-		Cleanup();
+		// Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
 	};
 	
     void SetNewInput(string InputFile);

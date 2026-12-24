@@ -15,9 +15,8 @@ UltraFitEnv::UltraFitEnv(TH1* fHist,TCanvas* fCan):UltraFitEnv(new TGMainFrame(g
     
     // To avoid double deletion when deleting from UltraFitEnv
     MainFrame->SetCleanup(kNoCleanup);
-    SetCleanup(kDeepCleanup);
     MainFrame->Connect("CloseWindow()","TGMainFrame",MainFrame,"DontCallClose()");
-    MainFrame->Connect("CloseWindow()","UltraFitEnv",this,"~UltraFitEnv()");
+    MainFrame->Connect("CloseWindow()","UltraFitEnv",this,"CloseWindow()");
     
     MainFrame->AddFrame(this, new TGLayoutHints(kLHintsExpandX|kLHintsExpandY, 1, 1, 1, 1));
 	MainFrame->Resize(MainFrame->GetDefaultSize());
@@ -27,6 +26,7 @@ UltraFitEnv::UltraFitEnv(TH1* fHist,TCanvas* fCan):UltraFitEnv(new TGMainFrame(g
 
 UltraFitEnv::UltraFitEnv(const TGWindow * p,TH1* fHist,TCanvas* fCan,int opt): TGCompositeFrame(p,100,100,kVerticalFrame),MainFrame(0),cFrame(0),cPan(0),cCan(0),gHist(0),gHistDrawn(0),gHistDrawnName(""),cShift(0),cCtrl(0),cAlt(0),cGoodFit(0),cSaveConf(0),cClearConf(0),cTrueCent(0),cNfit(1),cNfree(1)
 {TVirtualPad* hold=gPad;
+    SetCleanup(kDeepCleanup);
     if(opt==1){
         fCan=0;
         //opt1 no link canvas option
@@ -38,7 +38,7 @@ UltraFitEnv::UltraFitEnv(const TGWindow * p,TH1* fHist,TCanvas* fCan,int opt): T
 gPad=hold;};
 
 UltraFitEnv::~UltraFitEnv(){
-    Cleanup();
+    // Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
     Closed(this);
     TQObject::Disconnect(this);
     if(MainFrame){
@@ -52,6 +52,10 @@ UltraFitEnv::~UltraFitEnv(){
 	gHist=0;
 	ClearFits();
 };
+
+void UltraFitEnv::CloseWindow(){
+    delete this;
+}
 
 void UltraFitEnv::BuildDialogBox(int opt){
 	//cout<<endl<<"ERROR IN FN C"<<flush;

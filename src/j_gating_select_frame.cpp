@@ -316,8 +316,7 @@ jGateSelectFrame::~jGateSelectFrame()
 	delete fFitFcn;
 	delete b_man;
 
-	//Clean up	
-	Cleanup(); 
+	// Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
 }
 
 //______________________________________________________________________________

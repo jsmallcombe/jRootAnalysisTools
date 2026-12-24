@@ -711,7 +711,7 @@ jDirList::~jDirList()
     
     Closed(this);
  
-   delete fContents;
+   // fContents is owned by the TGCanvas child and is deleted by kDeepCleanup.
 }
 
 

@@ -461,8 +461,7 @@ j_gating_frame::~j_gating_frame()
 	delete gate_hist;
 	delete free_hist;
 
-	//Clean up	
-	Cleanup(); 
+	// Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
 }
 
 //______________________________________________________________________________
@@ -1466,8 +1465,7 @@ jgating_tool::~jgating_tool()
 	
 	Closed(this);
     
-   // Clean up
-    Cleanup();
+    // Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
 }
 
 //______________________________________________________________________________

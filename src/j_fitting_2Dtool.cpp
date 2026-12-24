@@ -23,8 +23,7 @@ jFittingTool2D::jFittingTool2D(TH2* fH,double sigx,double sigy):
     }
 
 jFittingTool2D::~jFittingTool2D() {
-	// Properly delete child widgets
-	Cleanup();
+	// Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
 }
 
 

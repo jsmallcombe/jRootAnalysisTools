@@ -15,9 +15,8 @@ jSpecTool::jSpecTool(TH1* input):jSpecTool(new TGMainFrame(gClient->GetRoot(), 1
 
     // To avoid double deletion when deleting from jSpecTool
     ParentWindow->SetCleanup(kNoCleanup);
-    SetCleanup(kDeepCleanup);
     ParentWindow->Connect("CloseWindow()","TGMainFrame",ParentWindow,"DontCallClose()");
-    ParentWindow->Connect("CloseWindow()","jSpecTool",this,"~jSpecTool()");
+    ParentWindow->Connect("CloseWindow()","jSpecTool",this,"CloseWindow()");
     
     ParentWindow->AddFrame(this, new TGLayoutHints(kLHintsExpandX|kLHintsExpandY, 1, 1, 1, 1));
 	ParentWindow->Resize(ParentWindow->GetDefaultSize());
@@ -27,6 +26,7 @@ jSpecTool::jSpecTool(TH1* input):jSpecTool(new TGMainFrame(gClient->GetRoot(), 1
 
 jSpecTool::jSpecTool(const TGWindow * p,TH1* input) : TGCompositeFrame(p,100,100,kVerticalFrame),ParentWindow(0),histin(0),histsub(0),histzero(0),specback(0){
 TVirtualPad* hold=gPad;
+    SetCleanup(kDeepCleanup);
 
     if(input)input->GetXaxis()->SetRange(1,-1);
 
@@ -172,8 +172,11 @@ jSpecTool::~jSpecTool()
     
    cout<<"SPECTOOL DELETED"<<endl;
    
-   // Clean up
-   Cleanup();
+   // Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
+}
+
+void jSpecTool::CloseWindow(){
+    delete this;
 }
 
 //______________________________________________________________________________

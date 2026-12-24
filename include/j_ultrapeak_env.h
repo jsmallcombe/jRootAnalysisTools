@@ -42,6 +42,7 @@ class UltraFitEnv : public TGCompositeFrame
 	UltraFitEnv(TH1* =0,TCanvas* =0);
 	UltraFitEnv(const TGWindow * p,TH1* =0,TCanvas* =0,int=0);
 	virtual ~UltraFitEnv();
+	void CloseWindow();
 	
 	//These need to be implemented properly, what with all the pointers etc
     //Actually it turns out they should be delete because of inheriting from TGCompositeFrame

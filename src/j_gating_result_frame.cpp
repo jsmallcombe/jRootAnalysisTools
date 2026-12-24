@@ -154,7 +154,7 @@ jGateResultFrame::~jGateResultFrame()
 {
     // if(fTip){fTip->Hide();delete fTip;} // Inclusion caused crashes, but ommiting leaves an orphaned tooltip
     ClearSaved();//delete any saved result histograms
-	Cleanup(); 
+    // Cleanup() is not called here because SetCleanup(kDeepCleanup) handles child cleanup.
 }
 
 void jGateResultFrame::DrawHist(){

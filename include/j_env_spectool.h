@@ -43,6 +43,7 @@ public:
 	jSpecTool(TH1* = 0);
 	jSpecTool(const TGWindow * p,TH1* = 0);
 	virtual ~jSpecTool();
+	void CloseWindow();
 
 	void DoUpdate(bool=true);
 	void DoUpdateF(){DoUpdate(false);}
